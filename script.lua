@@ -1,185 +1,169 @@
---[[
-AVISO IMPORTANTE: Esse tipo de script é feito APENAS para testes e estudos no Roblox Studio em SEU PRÓPRIO JOGO!
-USAR ISSO EM JOGOS DE OUTRAS PESSOAS PODE RESULTAR EM BANIMENTO DA SUA CONTA!
-]]
+-- Painel de teste para uso no seu próprio jogo.
+-- Compatível com a interface padrão do Roblox: PlayerGui, Frames e TextButtons.
 
-local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
-local Workspace = game:GetService("Workspace")
+
 local LocalPlayer = Players.LocalPlayer
-local Camera = Workspace.CurrentCamera
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
--- CRIAÇÃO DO PAINEL FUTURISTA
+local antigo = PlayerGui:FindFirstChild("PainelFuturista")
+if antigo then antigo:Destroy() end
+
 local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "PainelFuturista"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = PlayerGui
+
 local MainFrame = Instance.new("Frame")
-local Title = Instance.new("TextLabel")
-local UICorner = Instance.new("UICorner")
-local UIStroke = Instance.new("UIStroke")
-
-ScreenGui.Parent = game.CoreGui
-
-MainFrame.Name = "PainelFuturista"
-MainFrame.Parent = ScreenGui
+MainFrame.Name = "Painel"
+MainFrame.Size = UDim2.fromOffset(250, 350)
+MainFrame.Position = UDim2.new(0, 30, 0.5, -175)
 MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
-MainFrame.BackgroundTransparency = 0.2
+MainFrame.BackgroundTransparency = 0.08
 MainFrame.BorderSizePixel = 0
-MainFrame.Position = UDim2.new(0.05, 0, 0.3, 0)
-MainFrame.Size = UDim2.new(0, 240, 0, 320)
-UICorner.Parent = MainFrame
-UIStroke.Parent = MainFrame
-UIStroke.Color = Color3.fromRGB(0, 200, 255)
-UIStroke.Thickness = 2
+MainFrame.Parent = ScreenGui
 
-Title.Name = "Titulo"
-Title.Parent = MainFrame
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 10)
+mainCorner.Parent = MainFrame
+
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = Color3.fromRGB(0, 200, 255)
+mainStroke.Thickness = 2
+mainStroke.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 42)
 Title.BackgroundTransparency = 1
-Title.Size = UDim2.new(1, 0, 0, 40)
 Title.Font = Enum.Font.GothamBold
 Title.Text = "SCRIPT DE TESTE"
 Title.TextColor3 = Color3.fromRGB(0, 220, 255)
 Title.TextSize = 16
+Title.Parent = MainFrame
 
--- FUNÇÃO PARA CRIAR BOTÕES
-local function CriarBotao(nome, posicao)
-    local Botao = Instance.new("TextButton")
-    local Corner = Instance.new("UICorner")
-    local Stroke = Instance.new("UIStroke")
-    Botao.Parent = MainFrame
-    Botao.BackgroundColor3 = Color3.fromRGB(20, 30, 45)
-    Botao.BackgroundTransparency = 0.3
-    Botao.BorderSizePixel = 0
-    Botao.Position = posicao
-    Botao.Size = UDim2.new(0.85, 0, 0, 32)
-    Botao.Font = Enum.Font.Gotham
-    Botao.Text = nome .. " [OFF]"
-    Botao.TextColor3 = Color3.fromRGB(220, 220, 220)
-    Botao.TextSize = 11
-    Corner.Parent = Botao
-    Stroke.Parent = Botao
-    Stroke.Color = Color3.fromRGB(0, 180, 220)
-    Stroke.Thickness = 1
-    return Botao
+local hint = Instance.new("TextLabel")
+hint.Size = UDim2.new(1, -20, 0, 22)
+hint.Position = UDim2.fromOffset(10, 42)
+hint.BackgroundTransparency = 1
+hint.Font = Enum.Font.Gotham
+hint.Text = "Painel do seu próprio jogo"
+hint.TextColor3 = Color3.fromRGB(170, 190, 205)
+hint.TextSize = 10
+hint.Parent = MainFrame
+
+local function criarBotao(nome, y)
+    local botao = Instance.new("TextButton")
+    botao.Name = nome
+    botao.Size = UDim2.new(0.84, 0, 0, 34)
+    botao.Position = UDim2.new(0.08, 0, 0, y)
+    botao.BackgroundColor3 = Color3.fromRGB(20, 30, 45)
+    botao.BackgroundTransparency = 0.1
+    botao.BorderSizePixel = 0
+    botao.Font = Enum.Font.Gotham
+    botao.Text = nome .. " [OFF]"
+    botao.TextColor3 = Color3.fromRGB(220, 220, 220)
+    botao.TextSize = 11
+    botao.AutoButtonColor = true
+    botao.Parent = MainFrame
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 6)
+    corner.Parent = botao
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(0, 180, 220)
+    stroke.Thickness = 1
+    stroke.Parent = botao
+    return botao
 end
 
--- CRIA OS BOTÕES
-local BotaoFOV = CriarBotao("Círculo FOV", UDim2.new(0.075, 0, 0.16, 0))
-local BotaoAimbot = CriarBotao("Aimbot", UDim2.new(0.075, 0, 0.28, 0))
-local BotaoAimSalient = CriarBotao("Aim Salient", UDim2.new(0.075, 0, 0.40, 0))
-local BotaoESP = CriarBotao("ESP Colorida", UDim2.new(0.075, 0, 0.52, 0))
-local BotaoNoclip = CriarBotao("Noclip", UDim2.new(0.075, 0, 0.64, 0))
-local BotaoInvisible = CriarBotao("Invisível", UDim2.new(0.075, 0, 0.76, 0))
+local BotaoFOV = criarBotao("Círculo FOV", 72)
+local BotaoAimbot = criarBotao("Aimbot", 112)
+local BotaoAimSalient = criarBotao("Aim Salient", 152)
+local BotaoESP = criarBotao("ESP Colorida", 192)
+local BotaoNoclip = criarBotao("Noclip", 232)
+local BotaoInvisible = criarBotao("Invisível", 272)
 
--- VARIAVEIS DE ESTADO
-local FOVAtivo = false
-local AimbotAtivo = false
-local AimSalientAtivo = false
-local ESPAtivo = false
-local NoclipAtivo = false
-local InvisivelAtivo = false
-
--- DESENHA O CÍRCULO DE FOV
-local FOVCircle = Drawing.new("Circle")
-FOVCircle.Radius = 120
-FOVCircle.Thickness = 2
-FOVCircle.Color = Color3.fromRGB(255, 50, 50)
+-- Círculo visual feito com UI padrão, sem Drawing.new().
+local FOVCircle = Instance.new("Frame")
+FOVCircle.Name = "FOVVisual"
+FOVCircle.Size = UDim2.fromOffset(240, 240)
+FOVCircle.AnchorPoint = Vector2.new(0.5, 0.5)
+FOVCircle.Position = UDim2.fromScale(0.5, 0.5)
+FOVCircle.BackgroundTransparency = 1
 FOVCircle.Visible = false
+FOVCircle.Parent = ScreenGui
 
-RunService.RenderStepped:Connect(function()
-    FOVCircle.Position = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
-end)
+local fovCorner = Instance.new("UICorner")
+fovCorner.CornerRadius = UDim.new(1, 0)
+fovCorner.Parent = FOVCircle
 
--- SISTEMA DE NOCLIP
-RunService.Stepped:Connect(function()
-    local Char = LocalPlayer.Character
-    if Char and NoclipAtivo then
-        for _, Parte in ipairs(Char:GetChildren()) do
-            if Parte:IsA("Part") or Parte:IsA("MeshPart") then
-                Parte.CanCollide = false
-            end
-        end
-    elseif Char then
-        for _, Parte in ipairs(Char:GetChildren()) do
-            if Parte:IsA("Part") or Parte:IsA("MeshPart") then
-                Parte.CanCollide = true
-            end
-        end
-    end
-end)
+local fovStroke = Instance.new("UIStroke")
+fovStroke.Color = Color3.fromRGB(255, 50, 50)
+fovStroke.Thickness = 2
+fovStroke.Parent = FOVCircle
 
--- SISTEMA DE INVISIBILIDADE
-local function AtualizarInvisibilidade()
-    local Char = LocalPlayer.Character
-    if Char then
-        for _, Parte in ipairs(Char:GetChildren()) do
-            if Parte:IsA("Part") or Parte:IsA("MeshPart") then
-                Parte.Transparency = InvisivelAtivo and 1 or 0
-            end
-        end
-    end
+local estados = {
+    [BotaoFOV] = false,
+    [BotaoAimbot] = false,
+    [BotaoAimSalient] = false,
+    [BotaoESP] = false,
+    [BotaoNoclip] = false,
+    [BotaoInvisible] = false,
+}
+
+local function alternar(botao)
+    estados[botao] = not estados[botao]
+    botao.Text = botao.Name .. (estados[botao] and " [ON]" or " [OFF]")
+    return estados[botao]
 end
-LocalPlayer.CharacterAdded:Connect(AtualizarInvisibilidade)
 
--- BOTÃO FOV
-BotaoFOV.MouseButton1Click:Connect(function()
-    FOVAtivo = not FOVAtivo
-    FOVCircle.Visible = FOVAtivo
-    BotaoFOV.Text = FOVAtivo and "Círculo FOV [ON]" or "Círculo FOV [OFF]"
+BotaoFOV.Activated:Connect(function()
+    FOVCircle.Visible = alternar(BotaoFOV)
 end)
 
--- BOTÃO AIMBOT
-BotaoAimbot.MouseButton1Click:Connect(function()
-    AimbotAtivo = not AimbotAtivo
-    BotaoAimbot.Text = AimbotAtivo and "Aimbot [ON]" or "Aimbot [OFF]"
-end)
+-- Estados de teste; lógica de jogo deve ser implementada no seu próprio projeto.
+for _, botao in ipairs({BotaoAimbot, BotaoAimSalient, BotaoESP, BotaoNoclip, BotaoInvisible}) do
+    botao.Activated:Connect(function()
+        alternar(botao)
+    end)
+end
 
--- BOTÃO AIM SALIENT
-BotaoAimSalient.MouseButton1Click:Connect(function()
-    AimSalientAtivo = not AimSalientAtivo
-    BotaoAimSalient.Text = AimSalientAtivo and "Aim Salient [ON]" or "Aim Salient [OFF]"
-end)
-
--- BOTÃO ESP
-BotaoESP.MouseButton1Click:Connect(function()
-    ESPAtivo = not ESPAtivo
-    BotaoESP.Text = ESPAtivo and "ESP Colorida [ON]" or "ESP Colorida [OFF]"
-end)
-
--- BOTÃO NOCLIP
-BotaoNoclip.MouseButton1Click:Connect(function()
-    NoclipAtivo = not NoclipAtivo
-    BotaoNoclip.Text = NoclipAtivo and "Noclip [ON]" or "Noclip [OFF]"
-end)
-
--- BOTÃO INVISÍVEL
-BotaoInvisible.MouseButton1Click:Connect(function()
-    InvisivelAtivo = not InvisivelAtivo
-    BotaoInvisible.Text = InvisivelAtivo and "Invisível [ON]" or "Invisível [OFF]"
-    AtualizarInvisibilidade()
-end)
-
--- SISTEMA DE ARRASTAR O PAINEL
-local Arrastando = false
-local InicioPosicao = nil
-local InicioMouse = nil
+-- Arrastar com mouse ou toque.
+local arrastando = false
+local inicioInput
+local inicioPosicao
 
 MainFrame.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        Arrastando = true
-        InicioPosicao = MainFrame.AbsolutePosition
-        InicioMouse = input.Position
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        arrastando = true
+        inicioInput = input.Position
+        inicioPosicao = MainFrame.Position
     end
 end)
 
 UserInputService.InputChanged:Connect(function(input)
-    if Arrastando and input.UserInputType == Enum.UserInputType.MouseMovement then
-        local Delta = input.Position - InicioMouse
-        MainFrame.Position = UDim2.new(0, InicioPosicao.X + Delta.X, 0, InicioPosicao.Y + Delta.Y)
+    if not arrastando then return end
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        local delta = input.Position - inicioInput
+        MainFrame.Position = UDim2.new(
+            inicioPosicao.X.Scale,
+            inicioPosicao.X.Offset + delta.X,
+            inicioPosicao.Y.Scale,
+            inicioPosicao.Y.Offset + delta.Y
+        )
     end
 end)
 
 UserInputService.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        Arrastando = false
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        arrastando = false
     end
+end)
+
+RunService.RenderStepped:Connect(function()
+    FOVCircle.Position = UDim2.fromScale(0.5, 0.5)
 end)
