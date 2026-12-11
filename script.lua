@@ -44,6 +44,22 @@ Title.TextColor3 = Color3.fromRGB(0, 220, 255)
 Title.TextSize = 16
 Title.Parent = MainFrame
 
+local MinButton = Instance.new("TextButton")
+MinButton.Name = "Minimizar"
+MinButton.Size = UDim2.fromOffset(28, 24)
+MinButton.Position = UDim2.new(1, -36, 0, 9)
+MinButton.BackgroundColor3 = Color3.fromRGB(20, 30, 45)
+MinButton.BorderSizePixel = 0
+MinButton.Font = Enum.Font.GothamBold
+MinButton.Text = "-"
+MinButton.TextColor3 = Color3.fromRGB(220, 220, 220)
+MinButton.TextSize = 16
+MinButton.Parent = MainFrame
+
+local minCorner = Instance.new("UICorner")
+minCorner.CornerRadius = UDim.new(0, 5)
+minCorner.Parent = MinButton
+
 local hint = Instance.new("TextLabel")
 hint.Size = UDim2.new(1, -20, 0, 22)
 hint.Position = UDim2.fromOffset(10, 42)
@@ -86,6 +102,21 @@ local BotaoAimSalient = criarBotao("Aim Salient", 152)
 local BotaoESP = criarBotao("ESP Colorida", 192)
 local BotaoNoclip = criarBotao("Noclip", 232)
 local BotaoInvisible = criarBotao("Invisível", 272)
+
+local painelMinimizado = false
+local tamanhoNormal = MainFrame.Size
+
+MinButton.Activated:Connect(function()
+    painelMinimizado = not painelMinimizado
+    MainFrame.Size = painelMinimizado and UDim2.fromOffset(250, 48) or tamanhoNormal
+    MinButton.Text = painelMinimizado and "+" or "-"
+
+    for _, objeto in ipairs(MainFrame:GetChildren()) do
+        if objeto ~= MinButton and objeto ~= Title and objeto ~= mainCorner and objeto ~= mainStroke then
+            objeto.Visible = not painelMinimizado
+        end
+    end
+end)
 
 -- Círculo visual feito com UI padrão, sem Drawing.new().
 local FOVCircle = Instance.new("Frame")
